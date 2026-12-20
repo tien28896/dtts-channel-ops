@@ -1,0 +1,53 @@
+name: Channel Ops Auto Update & Pages
+
+on:
+  schedule:
+    # 7h00, 12h00, 18h00 gio Viet Nam (UTC+7) = 00:00, 05:00, 11:00 UTC
+    - cron: "0 0,5,11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install yt-dlp
+        run: python -m pip install --upgrade pip yt-dlp
+
+      - name: Scan competitor YouTube channels (Outlier Finder)
+        run: python 1_outlier_finder.py --no-open
+
+      - name: Scan Vietnamese news RSS feeds (News Radar)
+        run: python 2_news_radar.py --ignore-seen --no-notify --no-open
+
+      - name: Prepare GitHub Pages artifact
+        run: |
+          mkdir -p _site
+          cp dashboard.html _site/index.html
+          cp manifest.json _site/manifest.json
+          cp icon.svg _site/icon.svg
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

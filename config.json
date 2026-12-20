@@ -1,0 +1,359 @@
+{
+  "channel_name": "Đối Thoại Thời Sự 24H",
+  "auto_video_dir": "D:\\Channel_DTTS\\Auto Video",
+  "outlier_finder": {
+    "min_duration_seconds": 120,
+    "max_videos_per_channel": 25,
+    "outlier_multiplier": 2.5,
+    "channels": [
+      {
+        "name": "Tài chính & Kinh doanh",
+        "url": "https://www.youtube.com/@TaichinhKinhdoanhTV/videos",
+        "enabled": true
+      },
+      {
+        "name": "Buôn Chuyện Tài Chính",
+        "url": "https://www.youtube.com/@BuonChuyenTaiChinh/videos",
+        "enabled": true
+      },
+      {
+        "name": "Kinh Tế & Bất Động Sản",
+        "url": "https://www.youtube.com/@kinhtevabatdongsan/videos",
+        "enabled": true
+      },
+      {
+        "name": "CafeF",
+        "url": "https://www.youtube.com/@cafef8597/videos",
+        "enabled": true
+      },
+      {
+        "name": "Thái Phạm",
+        "url": "https://www.youtube.com/@ThaiPhamHappyLive/videos",
+        "enabled": false
+      },
+      {
+        "name": "VTV24",
+        "url": "https://www.youtube.com/@vtv24/videos",
+        "enabled": true
+      },
+      {
+        "name": "VnExpress",
+        "url": "https://www.youtube.com/@vnexpress.official/videos",
+        "enabled": true
+      },
+      {
+        "name": "Báo Thanh Niên",
+        "url": "https://www.youtube.com/@thanhnientvnews/videos",
+        "enabled": true
+      },
+      {
+        "name": "NHỊP SỐNG QUỐC TẾ",
+        "url": "https://www.youtube.com/@nhipsongquocte-u3m/videos",
+        "enabled": true
+      },
+      {
+        "name": "Tin Nóng 360",
+        "url": "https://www.youtube.com/@TinNóng360độ/videos",
+        "enabled": true
+      },
+      {
+        "name": "BBC News Tiếng Việt",
+        "url": "https://www.youtube.com/@bbctiengviet/videos",
+        "enabled": true
+      },
+      {
+        "name": "VỰA TIN",
+        "url": "https://www.youtube.com/@vuatinnhanh/videos",
+        "enabled": true
+      },
+      {
+        "name": "Lời Khai Cuối Cùng",
+        "url": "https://www.youtube.com/@Loikhaicuoicung233/videos",
+        "enabled": true
+      },
+      {
+        "name": "CAFELAND",
+        "url": "https://www.youtube.com/@CAFELANDVIETNAM/videos",
+        "enabled": true
+      },
+      {
+        "name": "PKT",
+        "url": "https://www.youtube.com/@PKT2026/videos",
+        "enabled": true
+      },
+      {
+        "name": "BLV Mai Anh Tài Discovery",
+        "url": "https://www.youtube.com/@BLVMaiAnhTaiDiscovery/videos",
+        "enabled": true
+      },
+      {
+        "name": "Tiền Phong TV",
+        "url": "https://www.youtube.com/@baotienphong/videos",
+        "enabled": true
+      },
+      {
+        "name": "BÁO DÂN VIỆT",
+        "url": "https://www.youtube.com/@baodanvietofficial/videos",
+        "enabled": true
+      },
+      {
+        "name": "Báo Xây dựng",
+        "url": "https://www.youtube.com/@truyenhinhbaoxaydung/videos",
+        "enabled": true
+      },
+      {
+        "name": "TACA CHANNEL NEW",
+        "url": "https://www.youtube.com/@taca/videos",
+        "enabled": true
+      },
+      {
+        "name": "Taca WHY",
+        "url": "https://www.youtube.com/@TacaWHY/videos",
+        "enabled": true
+      },
+      {
+        "name": "Vui Vẻ",
+        "url": "https://www.youtube.com/@VuiVe/videos",
+        "enabled": true
+      },
+      {
+        "name": "Kiến Thức Thú Vị Official",
+        "url": "https://www.youtube.com/@KIẾNTHỨCTHÚVỊOfficial-i8e/videos",
+        "enabled": true
+      },
+      {
+        "name": "Dòng Máu Việt",
+        "url": "https://www.youtube.com/@DongMauViet/videos",
+        "enabled": true
+      },
+      {
+        "name": "Spiderum",
+        "url": "https://www.youtube.com/@Spiderum/videos",
+        "enabled": false
+      },
+      {
+        "name": "BattleCry - Người Kể Sử",
+        "url": "https://www.youtube.com/@BATTLECRY2020/videos",
+        "enabled": true
+      },
+      {
+        "name": "CDTeam - Sử Đồ",
+        "url": "https://www.youtube.com/@CDTeam-SửĐồ/videos",
+        "enabled": true
+      }
+    ]
+  },
+  "news_radar": {
+    "lookback_hours": 36,
+    "max_items_per_feed": 25,
+    "min_score": 2,
+    "feeds": [
+      {
+        "name": "VnExpress Thời sự",
+        "url": "https://vnexpress.net/rss/thoi-su.rss",
+        "enabled": true
+      },
+      {
+        "name": "VnExpress Kinh doanh",
+        "url": "https://vnexpress.net/rss/kinh-doanh.rss",
+        "enabled": true
+      },
+      {
+        "name": "VnExpress Bất động sản",
+        "url": "https://vnexpress.net/rss/bat-dong-san.rss",
+        "enabled": true
+      },
+      {
+        "name": "VnExpress Khoa học công nghệ",
+        "url": "https://vnexpress.net/rss/khoa-hoc.rss",
+        "enabled": true
+      },
+      {
+        "name": "Tuổi Trẻ Thời sự",
+        "url": "https://tuoitre.vn/rss/thoi-su.rss",
+        "enabled": true
+      },
+      {
+        "name": "Tuổi Trẻ Kinh doanh",
+        "url": "https://tuoitre.vn/rss/kinh-doanh.rss",
+        "enabled": true
+      },
+      {
+        "name": "Thanh Niên Thời sự",
+        "url": "https://thanhnien.vn/rss/thoi-su.rss",
+        "enabled": true
+      },
+      {
+        "name": "Dân Trí Kinh doanh",
+        "url": "https://dantri.com.vn/rss/kinh-doanh.rss",
+        "enabled": true
+      },
+      {
+        "name": "VnExpress Pháp luật",
+        "url": "https://vnexpress.net/rss/phap-luat.rss",
+        "enabled": true
+      },
+      {
+        "name": "VnExpress Thế giới",
+        "url": "https://vnexpress.net/rss/the-gioi.rss",
+        "enabled": true
+      },
+      {
+        "name": "Tuổi Trẻ Pháp luật",
+        "url": "https://tuoitre.vn/rss/phap-luat.rss",
+        "enabled": true
+      },
+      {
+        "name": "Tuổi Trẻ Thế giới",
+        "url": "https://tuoitre.vn/rss/the-gioi.rss",
+        "enabled": true
+      },
+      {
+        "name": "Dân Trí Thời sự",
+        "url": "https://dantri.com.vn/rss/thoi-su.rss",
+        "enabled": true
+      },
+      {
+        "name": "Dân Trí Pháp luật",
+        "url": "https://dantri.com.vn/rss/phap-luat.rss",
+        "enabled": true
+      }
+    ],
+    "keyword_groups": {
+      "BĐS & Kinh tế": {
+        "weight": 2,
+        "keywords": [
+          "bất động sản",
+          "chung cư",
+          "nhà đất",
+          "giá nhà",
+          "lãi suất",
+          "ngân hàng",
+          "giá vàng",
+          "tín dụng",
+          "đất nền",
+          "sổ đỏ",
+          "vành đai",
+          "đấu giá đất",
+          "lạm phát",
+          "tỷ giá"
+        ]
+      },
+      "AI & Công nghệ": {
+        "weight": 2,
+        "keywords": [
+          "trí tuệ nhân tạo",
+          "ai",
+          "chatgpt",
+          "gemini",
+          "lừa đảo mạng",
+          "deepfake",
+          "dữ liệu cá nhân",
+          "bán dẫn",
+          "tự động hóa"
+        ]
+      },
+      "Chính sách & Đời sống": {
+        "weight": 1,
+        "keywords": [
+          "nghị định",
+          "luật",
+          "thuế",
+          "lương",
+          "bảo hiểm",
+          "giáo dục",
+          "y tế",
+          "điện lực",
+          "xăng dầu",
+          "giao thông",
+          "xử phạt",
+          "khởi tố",
+          "tạm giam"
+        ]
+      },
+      "Pháp luật & An ninh": {
+        "weight": 2,
+        "keywords": [
+          "khởi tố",
+          "bắt tạm giam",
+          "tạm giam",
+          "điều tra",
+          "xét xử",
+          "truy tố",
+          "tuyên án",
+          "tù chung thân",
+          "tử hình",
+          "lừa đảo",
+          "tham nhũng",
+          "nhận hối lộ",
+          "rửa tiền",
+          "đường dây",
+          "bộ công an",
+          "công an",
+          "tòa án",
+          "án mạng",
+          "ma túy"
+        ]
+      },
+      "Chính trị & Quốc tế": {
+        "weight": 2,
+        "keywords": [
+          "chính phủ",
+          "thủ tướng",
+          "quốc hội",
+          "tổng bí thư",
+          "chủ tịch nước",
+          "bộ chính trị",
+          "bộ trưởng",
+          "ngoại giao",
+          "trung quốc",
+          "nga",
+          "ukraine",
+          "trump",
+          "thuế quan",
+          "biển đông",
+          "chiến sự",
+          "trừng phạt",
+          "địa chính trị"
+        ]
+      },
+      "Xã hội nóng": {
+        "weight": 2,
+        "keywords": [
+          "gây xôn xao",
+          "bức xúc",
+          "mạng xã hội",
+          "cháy lớn",
+          "tai nạn",
+          "ngộ độc",
+          "tử vong",
+          "tăng giá",
+          "cắt điện",
+          "ngập lụt",
+          "kỷ luật",
+          "sa thải",
+          "thất nghiệp"
+        ]
+      }
+    },
+    "notifications": {
+      "telegram": {
+        "enabled": false,
+        "bot_token": "",
+        "chat_id": ""
+      },
+      "discord": {
+        "enabled": false,
+        "webhook_url": ""
+      }
+    }
+  },
+  "youtube_uploader": {
+    "default_privacy": "unlisted",
+    "category_id": "25",
+    "default_language": "vi",
+    "made_for_kids": false,
+    "client_secret_path": "credentials\\client_secret.json",
+    "token_path": "credentials\\token.json"
+  }
+}

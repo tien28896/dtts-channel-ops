@@ -1,0 +1,15 @@
+# Tuyệt đối KHÔNG đẩy thư mục OAuth2 credentials và môi trường ảo lên GitHub
+credentials/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+
+# File tạm / dữ liệu runtime local
+data/
+reports/outliers_*.csv
+reports/outliers_*.md
+reports/news_radar_*.md
+
+# Chỉ giữ dashboard.html nếu bạn muốn xem nhanh bản local
+dashboard.html
