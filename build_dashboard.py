@@ -78,10 +78,23 @@ def load_latest_outliers() -> tuple[list[dict[str, Any]], list[dict[str, Any]], 
     return summaries, outliers, updated_at
 
 
-def load_latest_news() -> tuple[list[dict[str, Any]], int, str]:
+def load_latest_news() -> tuple[list[dict[str, Any]], int, str, list[dict[str, str]]]:
+    json_path = REPORTS_DIR / "news_latest.json"
+    if json_path.exists():
+        try:
+            payload = json.loads(json_path.read_text(encoding="utf-8"))
+            return (
+                payload.get("items") or [],
+                int(payload.get("total_scanned") or 0),
+                payload.get("updated_at") or "Chưa có dữ liệu",
+                payload.get("trends") or [],
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
     md_path = _latest_file("news_radar_*.md")
     if not md_path or not md_path.exists():
-        return [], 0, "Chưa có dữ liệu"
+        return [], 0, "Chưa có dữ liệu", []
 
     updated_at = dt.datetime.fromtimestamp(md_path.stat().st_mtime).strftime("%d/%m/%Y %H:%M")
     text = md_path.read_text(encoding="utf-8", errors="replace")
@@ -97,6 +110,10 @@ def load_latest_news() -> tuple[list[dict[str, Any]], int, str]:
                 items.append(cur)
             cur = {
                 "score": int(m_head.group(1)),
+                "topic_score": int(m_head.group(1)),
+                "cross_count": 1,
+                "cross_brands": [],
+                "trend_hits": [],
                 "title": m_head.group(2).strip(),
                 "url": m_head.group(3).strip(),
                 "source": "",
@@ -112,7 +129,7 @@ def load_latest_news() -> tuple[list[dict[str, Any]], int, str]:
         m_src = re.match(r"^- \*\*Nguồn:\*\*\s*(.*?)\s*·\s*\*\*Đăng lúc:\*\*\s*(.*)$", s)
         if m_src:
             cur["source"] = m_src.group(1).strip()
-            cur["published"] = m_src.group(2).strip()
+            cur["published"] = m_src.group(2).strip().split("·")[0].strip()
             continue
         m_grp = re.match(r"^- \*\*Nhóm:\*\*\s*(.*?)\s*·\s*\*\*Từ khóa:\*\*\s*`?(.*?)`?$", s)
         if m_grp:
@@ -124,7 +141,7 @@ def load_latest_news() -> tuple[list[dict[str, Any]], int, str]:
     if cur:
         items.append(cur)
 
-    return items, total_scanned, updated_at
+    return items, total_scanned, updated_at, []
 
 
 def build_html(data: dict[str, Any]) -> str:
@@ -329,15 +346,22 @@ def build_html(data: dict[str, Any]) -> str:
     </div>
 
     <div id="view-news" class="hidden">
+      <div id="trends-box" class="controls hidden" style="flex-direction:column; align-items:flex-start; gap:8px; margin-bottom:12px;">
+        <div style="font-size:12px; color:var(--amber); font-weight:700;">📈 Đang tìm kiếm nóng tại Việt Nam (Google Trends RSS — bấm để lọc tin):</div>
+        <div id="trends-chips" class="chips" style="margin-bottom:0;"></div>
+      </div>
       <div class="controls">
         <input id="n-search" type="text" placeholder="Tìm trong bản tin RSS..." />
         <select id="n-sort">
           <option value="newest" selected>Sắp xếp: Mới nhất</option>
-          <option value="score">Sắp xếp: Điểm nóng cao nhất</option>
+          <option value="score">Sắp xếp: Độ nóng (báo + Trend + chủ đề)</option>
           <option value="source">Sắp xếp: Theo nguồn báo</option>
         </select>
         <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
           <input id="n-today" type="checkbox" style="min-width:auto;flex:none;" /> Chỉ tin hôm nay
+        </label>
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+          <input id="n-hotonly" type="checkbox" style="min-width:auto;flex:none;" /> Chỉ tin nóng (≥2 báo / Trend)
         </label>
       </div>
       <div class="chips" id="n-chips"></div>
@@ -484,39 +508,67 @@ def build_html(data: dict[str, Any]) -> str:
       return mo * 1000000 + d * 10000 + h * 100 + mi;
     }}
     const todayPrefix = (DATA.news_updated || "").slice(0, 5); // "dd/mm"
+    // Trends strip
+    const trendsList = DATA.trends || [];
+    if (trendsList.length) {{
+      document.getElementById("trends-box").classList.remove("hidden");
+      document.getElementById("trends-chips").innerHTML = trendsList.slice(0, 12).map(t =>
+        `<button class="chip" onclick="filterByTrend('${{esc(t.term).replace(/'/g, "\\'")}}')">${{esc(t.term)}}${{t.traffic ? ` <span style="opacity:.7;">(${{esc(t.traffic)}})</span>` : ""}}</button>`
+      ).join("");
+    }}
+    window.filterByTrend = function(term) {{
+      const inp = document.getElementById("n-search");
+      inp.value = inp.value === term ? "" : term;
+      renderNews();
+    }};
+
     function renderNews() {{
       const q = document.getElementById("n-search").value.trim().toLowerCase();
       const sort = document.getElementById("n-sort").value;
       const onlyToday = document.getElementById("n-today").checked;
+      const hotOnly = document.getElementById("n-hotonly").checked;
       let list = DATA.news.filter(n => {{
         if (nGroup !== "ALL" && !(n.groups || []).includes(nGroup)) return false;
         if (onlyToday && !(n.published || "").startsWith(todayPrefix)) return false;
-        if (q && !(n.title.toLowerCase().includes(q) || (n.summary || "").toLowerCase().includes(q) || (n.keywords || "").toLowerCase().includes(q))) return false;
+        if (hotOnly && !((n.cross_count || 1) >= 2 || (n.trend_hits || []).length > 0)) return false;
+        if (q && !(n.title.toLowerCase().includes(q) || (n.summary || "").toLowerCase().includes(q) || (n.keywords || "").toLowerCase().includes(q) || (n.trend_hits || []).join(" ").toLowerCase().includes(q))) return false;
         return true;
       }});
       if (sort === "newest") list.sort((a, b) => parsePubKey(b.published) - parsePubKey(a.published) || b.score - a.score);
       else if (sort === "source") list.sort((a, b) => a.source.localeCompare(b.source) || b.score - a.score);
-      else list.sort((a, b) => b.score - a.score || parsePubKey(b.published) - parsePubKey(a.published));
+      else list.sort((a, b) => b.score - a.score || (b.cross_count || 1) - (a.cross_count || 1) || parsePubKey(b.published) - parsePubKey(a.published));
       const grid = document.getElementById("n-grid");
       if (!list.length) {{ grid.innerHTML = `<div class="empty">Chưa có tin nào khớp bộ lọc.</div>`; return; }}
-      grid.innerHTML = list.map(n => `
+      grid.innerHTML = list.map(n => {{
+        const cross = n.cross_count || 1;
+        const brands = (n.cross_brands || []).join(", ");
+        const trends = n.trend_hits || [];
+        return `
         <article class="card">
           <div class="card-top">
             <span class="ch-name">${{esc(n.source)}} · ${{esc(n.published)}}</span>
-            <span class="badge ${{n.score >= 7 ? "b-hot" : n.score >= 5 ? "b-mid" : "b-ok"}}">${{n.score}}đ</span>
+            <span class="badge ${{n.score >= 8 ? "b-hot" : n.score >= 5 ? "b-mid" : "b-ok"}}" title="Tổng điểm = khớp chủ đề (cap 4đ/nhóm) + nhiều báo cùng đưa (+4đ/báo) + Trend VN (+5đ) + tin mới 6h (+2đ)">${{n.score}}đ</span>
           </div>
           <a class="title" href="${{esc(n.url)}}" target="_blank" rel="noopener">${{esc(n.title)}}</a>
+          ${{(cross >= 2 || trends.length) ? `
+            <div class="stats-row" style="gap:6px;">
+              ${{cross >= 2 ? `<span class="badge b-hot" title="${{esc(brands)}}">🔥 ${{cross}} báo cùng đưa</span>` : ""}}
+              ${{trends.length ? `<span class="badge b-mid">📈 Trend VN: ${{esc(trends.join(", "))}}</span>` : ""}}
+            </div>
+          ` : ""}}
           ${{n.summary ? `<div class="summary">${{esc(n.summary)}}</div>` : ""}}
           <div class="stats-row">
             ${{(n.groups || []).map(g => `<span class="badge b-grp">${{esc(g)}}</span>`).join("")}}
             ${{n.keywords ? `<span>🔑 ${{esc(n.keywords)}}</span>` : ""}}
           </div>
         </article>
-      `).join("");
+      `;
+      }}).join("");
     }}
     document.getElementById("n-search").addEventListener("input", renderNews);
     document.getElementById("n-sort").addEventListener("change", renderNews);
     document.getElementById("n-today").addEventListener("change", renderNews);
+    document.getElementById("n-hotonly").addEventListener("change", renderNews);
     renderNChips();
     renderNews();
 
@@ -548,7 +600,7 @@ def build_html(data: dict[str, Any]) -> str:
 
 def build_dashboard(open_browser: bool = False) -> Path:
     summaries, outliers, out_updated = load_latest_outliers()
-    news, news_scanned, news_updated = load_latest_news()
+    news, news_scanned, news_updated, trends = load_latest_news()
     data = {
         "summaries": summaries,
         "outliers": outliers,
@@ -556,6 +608,7 @@ def build_dashboard(open_browser: bool = False) -> Path:
         "news": news,
         "news_scanned": news_scanned,
         "news_updated": news_updated,
+        "trends": trends,
     }
     DASHBOARD_PATH.write_text(build_html(data), encoding="utf-8")
     if open_browser:
