@@ -144,7 +144,7 @@
     ]
   },
   "news_radar": {
-    "lookback_hours": 36,
+    "lookback_hours": 24,
     "max_items_per_feed": 25,
     "min_score": 2,
     "feeds": [

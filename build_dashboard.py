@@ -332,9 +332,13 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="controls">
         <input id="n-search" type="text" placeholder="Tìm trong bản tin RSS..." />
         <select id="n-sort">
+          <option value="newest" selected>Sắp xếp: Mới nhất</option>
           <option value="score">Sắp xếp: Điểm nóng cao nhất</option>
           <option value="source">Sắp xếp: Theo nguồn báo</option>
         </select>
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+          <input id="n-today" type="checkbox" style="min-width:auto;flex:none;" /> Chỉ tin hôm nay
+        </label>
       </div>
       <div class="chips" id="n-chips"></div>
       <div class="grid" id="n-grid"></div>
@@ -352,7 +356,7 @@ def build_html(data: dict[str, Any]) -> str:
     // Detect GitHub Pages cloud mode (static auto-updated site)
     if (location.hostname.endsWith("github.io")) {{
       const row = document.querySelector(".action-row");
-      if (row) row.innerHTML = `<span class="cloud-badge">☁️ Tự cập nhật 7h · 12h · 18h (VN)</span>`;
+      if (row) row.innerHTML = `<span class="cloud-badge">☁️ Tự cập nhật 6h17 · 11h17 · 17h17 (VN)</span>`;
     }}
     async function runChannelOp(tool) {{
       const toastEl = document.getElementById("op-toast");
@@ -472,16 +476,27 @@ def build_html(data: dict[str, Any]) -> str:
         nGroup = c.dataset.g; renderNChips(); renderNews();
       }}));
     }}
+    function parsePubKey(s) {{
+      // Format: "dd/mm HH:MM"
+      const m = String(s || "").match(/^(\d{{2}})\/(\d{{2}})\s+(\d{{2}}):(\d{{2}})$/);
+      if (!m) return 0;
+      const d = Number(m[1]), mo = Number(m[2]), h = Number(m[3]), mi = Number(m[4]);
+      return mo * 1000000 + d * 10000 + h * 100 + mi;
+    }}
+    const todayPrefix = (DATA.news_updated || "").slice(0, 5); // "dd/mm"
     function renderNews() {{
       const q = document.getElementById("n-search").value.trim().toLowerCase();
       const sort = document.getElementById("n-sort").value;
+      const onlyToday = document.getElementById("n-today").checked;
       let list = DATA.news.filter(n => {{
         if (nGroup !== "ALL" && !(n.groups || []).includes(nGroup)) return false;
+        if (onlyToday && !(n.published || "").startsWith(todayPrefix)) return false;
         if (q && !(n.title.toLowerCase().includes(q) || (n.summary || "").toLowerCase().includes(q) || (n.keywords || "").toLowerCase().includes(q))) return false;
         return true;
       }});
-      if (sort === "source") list.sort((a, b) => a.source.localeCompare(b.source) || b.score - a.score);
-      else list.sort((a, b) => b.score - a.score);
+      if (sort === "newest") list.sort((a, b) => parsePubKey(b.published) - parsePubKey(a.published) || b.score - a.score);
+      else if (sort === "source") list.sort((a, b) => a.source.localeCompare(b.source) || b.score - a.score);
+      else list.sort((a, b) => b.score - a.score || parsePubKey(b.published) - parsePubKey(a.published));
       const grid = document.getElementById("n-grid");
       if (!list.length) {{ grid.innerHTML = `<div class="empty">Chưa có tin nào khớp bộ lọc.</div>`; return; }}
       grid.innerHTML = list.map(n => `
@@ -501,6 +516,7 @@ def build_html(data: dict[str, Any]) -> str:
     }}
     document.getElementById("n-search").addEventListener("input", renderNews);
     document.getElementById("n-sort").addEventListener("change", renderNews);
+    document.getElementById("n-today").addEventListener("change", renderNews);
     renderNChips();
     renderNews();
 

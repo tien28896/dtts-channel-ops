@@ -60,7 +60,8 @@ def clean_html(raw: str) -> str:
 def parse_pub_date(raw: str | None) -> dt.datetime | None:
     if not raw:
         return None
-    raw = raw.strip()
+    # Normalize narrow no-break spaces (e.g. Tuoi Tre uses \u202f before AM/PM)
+    raw = re.sub(r"[\u202f\xa0]+", " ", raw).strip()
     try:
         parsed = email.utils.parsedate_to_datetime(raw)
         if parsed.tzinfo is None:
@@ -74,7 +75,15 @@ def parse_pub_date(raw: str | None) -> dt.datetime | None:
             parsed = parsed.replace(tzinfo=dt.timezone.utc)
         return parsed.astimezone(dt.timezone.utc)
     except ValueError:
-        return None
+        pass
+    vn_tz = dt.timezone(dt.timedelta(hours=7))
+    for fmt in ("%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %I:%M %p", "%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M"):
+        try:
+            parsed = dt.datetime.strptime(raw, fmt).replace(tzinfo=vn_tz)
+            return parsed.astimezone(dt.timezone.utc)
+        except ValueError:
+            continue
+    return None
 
 
 def fetch_feed(url: str, source_name: str, max_items: int) -> list[dict[str, Any]]:
