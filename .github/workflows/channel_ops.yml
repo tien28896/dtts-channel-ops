@@ -2,8 +2,9 @@ name: Channel Ops Auto Update & Pages
 
 on:
   schedule:
-    # 7h00, 12h00, 18h00 gio Viet Nam (UTC+7) = 00:00, 05:00, 11:00 UTC
-    - cron: "0 0,5,11 * * *"
+    # 6h17, 11h17, 17h17 gio Viet Nam (UTC+7) = 23:17, 04:17, 10:17 UTC
+    # Chay lech phut :00 de tranh kẹt hang doi GitHub Actions mien phi
+    - cron: "17 23,4,10 * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,6 +19,8 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Ho_Chi_Minh
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
