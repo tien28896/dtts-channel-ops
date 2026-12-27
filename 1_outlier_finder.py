@@ -46,27 +46,44 @@ def fetch_channel_videos(
             "  py -m pip install -r requirements.txt"
         ) from exc
 
-    ydl_opts = {
+    target = normalize_channel_url(url)
+
+    # 1) Fetch accurate numeric view_count & duration using lang=en
+    #    (yt-dlp's flat-playlist parser drops Vietnamese suffixes like "N"=1,000 / "Tr"=1,000,000)
+    opts_en = {
         "quiet": True,
         "no_warnings": True,
         "extract_flat": "in_playlist",
         "playlistend": max_videos,
         "ignoreerrors": True,
-        "http_headers": {
-            "Accept-Language": "vi-VN,vi;q=0.9",
-        },
-        "extractor_args": {
-            "youtube": {
-                "lang": ["vi"],
-            }
-        },
+        "http_headers": {"Accept-Language": "en-US,en;q=0.9"},
+        "extractor_args": {"youtube": {"lang": ["en"]}},
     }
-    target = normalize_channel_url(url)
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+    with yt_dlp.YoutubeDL(opts_en) as ydl:
         info = ydl.extract_info(target, download=False)
 
     if not info:
         return []
+
+    # 2) Fetch original Vietnamese titles using lang=vi (only for title text, never view_count)
+    vi_titles: dict[str, str] = {}
+    opts_vi = {
+        "quiet": True,
+        "no_warnings": True,
+        "extract_flat": "in_playlist",
+        "playlistend": max_videos,
+        "ignoreerrors": True,
+        "http_headers": {"Accept-Language": "vi-VN,vi;q=0.9"},
+        "extractor_args": {"youtube": {"lang": ["vi"]}},
+    }
+    try:
+        with yt_dlp.YoutubeDL(opts_vi) as ydl_vi:
+            info_vi = ydl_vi.extract_info(target, download=False)
+        for entry_vi in (info_vi.get("entries") or []) if info_vi else []:
+            if entry_vi and entry_vi.get("id") and entry_vi.get("title"):
+                vi_titles[entry_vi["id"]] = entry_vi["title"].strip()
+    except Exception:  # noqa: BLE001
+        pass
 
     entries = info.get("entries") or []
     videos: list[dict[str, Any]] = []
@@ -90,10 +107,11 @@ def fetch_channel_videos(
         if view_count is None:
             continue
 
+        title = vi_titles.get(vid_id) or (entry.get("title") or "").strip()
         videos.append(
             {
                 "id": vid_id,
-                "title": (entry.get("title") or "").strip(),
+                "title": title,
                 "url": vid_url,
                 "views": int(view_count),
                 "duration": int(duration) if duration is not None else None,
