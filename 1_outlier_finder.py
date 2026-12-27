@@ -52,6 +52,14 @@ def fetch_channel_videos(
         "extract_flat": "in_playlist",
         "playlistend": max_videos,
         "ignoreerrors": True,
+        "http_headers": {
+            "Accept-Language": "vi-VN,vi;q=0.9",
+        },
+        "extractor_args": {
+            "youtube": {
+                "lang": ["vi"],
+            }
+        },
     }
     target = normalize_channel_url(url)
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
